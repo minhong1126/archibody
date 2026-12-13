@@ -3,6 +3,7 @@
 // 오픈하우스 상세 (urlTitle로 게시물 하나)
 
 import type { PortableTextBlock } from 'next-sanity';
+import { toDateRange, toKstDate } from '@/lib/date';
 import { client } from '@/sanity/lib/client';
 
 /** 주제 · 프로그램 카드 */
@@ -31,29 +32,6 @@ export type OpenhouseDetail = {
   place?: string;
   /** 신청 방법 (여러 줄 텍스트) */
   apply?: string;
-};
-
-/** Sanity datetime(UTC) → 한국 시간 날짜 YYYY-MM-DD */
-const toKstDate = (iso?: string) =>
-  iso
-    ? new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date(iso))
-    : '';
-
-/** 첫 회차 ~ 마지막 회차 날짜 (같은 날 / 같은 해 / 해가 다름) */
-const toDateRange = (firstIso?: string, lastIso?: string) => {
-  const first = toKstDate(firstIso);
-  const last = toKstDate(lastIso);
-  if (!first) return '';
-  const firstDot = first.replaceAll('-', '.');
-  if (!last || last === first) return firstDot;
-  return last.slice(0, 4) === first.slice(0, 4)
-    ? `${firstDot}-${last.slice(5).replace('-', '.')}`
-    : `${firstDot}-${last.replaceAll('-', '.')}`;
 };
 
 const OPENHOUSE_DETAIL_QUERY = `*[_type == "openHouse" && urlTitle.current == $urlTitle][0] {

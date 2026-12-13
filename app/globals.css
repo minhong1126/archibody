@@ -18,12 +18,25 @@
 
   /* header */
   --color-header-text: #878787;
-}
 
-@utility section-title {
-  @apply text-center text-[clamp(16px,2.5vw,40px)] font-semibold text-['#414141'];
-}
+  /* 글자 크기 (모바일 → 데스크탑) */
+  --text-caption: clamp(10px, 8px + 0.52vw, 18px); /* 부제·날짜 */
+  --text-body: clamp(12px, 10px + 0.52vw, 20px); /* 본문·정보 */
+  --text-body-lg: clamp(12px, 9px + 0.78vw, 24px); /* 워크샵 본문 */
+  --text-title: clamp(16px, 11px + 1.3vw, 36px); /* 상세 제목·섹션 제목 */
+  --text-about: clamp(0.75rem, 1.4vw, 1.25rem); /* 소개 페이지 글 */
+  --leading-about: clamp(1.125rem, 2vw, 1.875rem);
 
-@utility lg-section {
-  @apply h-screen snap-start;
+  /* 그림자 */
+  --shadow-card: 0px 16px 28.5px 0px rgba(0, 0, 0, 0.05);
+  --shadow-soft:
+    0px 16px 28.5px 0px rgba(0, 0, 0, 0.05),
+    inset -5px 1px 19px 0px rgba(255, 255, 255, 1);
+
+  /* 간격 */
+  --spacing-label: clamp(36px, 25px + 2.87vw, 80px); /* 일시·장소 라벨 칸 */
+  --spacing-grid-x: clamp(0.75rem, 2vw, 1.75rem); /* 목록 카드 가로 간격 */
+  --spacing-grid-y: clamp(1.5rem, 4vw, 3.5rem); /* 목록 카드 세로 간격 */
+  --spacing-page-x: clamp(1.25rem, 5vw, 3rem); /* 목록 페이지 좌우 여백 */
+  --spacing-page-y: clamp(2.5rem, 6vw, 4rem); /* 목록 페이지 위아래 여백 */
 }

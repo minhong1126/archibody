@@ -8,19 +8,11 @@ const Page = () => {
   return (
     <>
       <div className="gap-between-sections">
-        <div className="lg:lg-section lg:pt-0">
-          <FirstSection />
-        </div>
-        <div className="lg:lg-section">
-          <SecondSection />
-        </div>
-        <div className="lg:lg-section">
-          <ThirdSection />
-        </div>
+        <FirstSection />
+        <SecondSection />
+        <ThirdSection />
       </div>
-      <div className="lg:snap-start">
-        <Footer />
-      </div>
+      <Footer />
       <UpButton />
     </>
   );

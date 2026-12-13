@@ -1,20 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import DetailNotFound from '@/components/common/DetailNotFound';
 import ProjectGallery from '@/components/projects/ProjectGallery';
-import {
-  getProjectDetailData,
-  type SanityProjectDetail,
-} from '@/feature/projects/getProjectDetailData';
-
-const formatDate = (dateString?: string) => {
-  if (!dateString) return '';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return dateString;
-  return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}`;
-};
+import { getProjectDetailData } from '@/feature/projects/getProjectDetailData';
+import { formatYearMonth } from '@/lib/date';
+import { useDetailData } from '@/lib/useDetailData';
 
 /** 숫자만 입력된 면적에는 ㎡를 붙임 */
 const formatArea = (value?: string | number) => {
@@ -31,44 +22,14 @@ const GALLERY_AREA_CLASS =
   'mt-[clamp(24px,8vw,32px)] min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mt-0 lg:h-[max(360px,calc(100dvh_-_var(--header-h,96px)_-_27px_-_clamp(24px,2.8vw,54px)_-_clamp(56px,8vw,80px)))] lg:w-full';
 
 const ProjectDetail = () => {
-  const params = useParams<{ urlTitle: string }>();
-  const urlTitle = params?.urlTitle ? decodeURIComponent(params.urlTitle) : '';
-
-  const [project, setProject] = useState<SanityProjectDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // 주소에서 값을 못 읽어도 로딩이 끝나도록
-    if (!urlTitle) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchProject = async () => {
-      try {
-        setProject(await getProjectDetailData(urlTitle));
-      } catch (error) {
-        console.error('프로젝트 상세 데이터를 불러오지 못했습니다:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchProject();
-  }, [urlTitle]);
+  const { data: project, loading } = useDetailData(getProjectDetailData);
 
   if (loading) return <ProjectDetailSkeleton />;
-
-  if (!project) {
-    return (
-      <div className="w-full py-[clamp(80px,10vw,144px)] text-center text-[clamp(13px,11px_+_0.52vw,18px)] text-neutral-400">
-        해당 프로젝트를 찾을 수 없습니다.
-      </div>
-    );
-  }
+  if (!project)
+    return <DetailNotFound message="해당 프로젝트를 찾을 수 없습니다." />;
 
   const specItems = [
-    { label: '준공일', value: formatDate(project.completionDate) || '-' },
+    { label: '준공일', value: formatYearMonth(project.completionDate) || '-' },
     { label: '위치', value: project.location || '-' },
     { label: '규모', value: project.scale || '-' },
     { label: '거주인원', value: project.occupants || '-' },
@@ -84,9 +45,7 @@ const ProjectDetail = () => {
 
   return (
     <article className={ARTICLE_CLASS}>
-      <h1 className="section-title lg:col-start-1 lg:row-start-2 lg:text-left">
-        {project.title}
-      </h1>
+      <h1 className="lg:col-start-1 lg:row-start-2">{project.title}</h1>
 
       <nav
         aria-label="현재 위치"

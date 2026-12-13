@@ -2,6 +2,7 @@
 // feature/programs/getOpenhouseMainList.ts
 // 오픈하우스 전체 목록 (연도 필터·페이지 나누기는 화면에서 처리)
 
+import { toDateRange, toKstDate } from '@/lib/date';
 import { client } from '@/sanity/lib/client';
 
 export type OpenhouseCard = {
@@ -14,34 +15,6 @@ export type OpenhouseCard = {
   dateRange: string;
   subtitle?: string;
   thumbnail: any;
-};
-
-/** Sanity datetime(UTC) → 한국 시간 날짜 YYYY-MM-DD */
-const toKstDate = (iso?: string) =>
-  iso
-    ? new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date(iso))
-    : '';
-
-/**
-  첫 회차 ~ 마지막 회차 날짜
-  - 같은 날: 2026.02.08
-  - 같은 해: 2025.10.19-10.20
-  - 해가 다름: 2025.12.31-2026.01.01
-*/
-const toDateRange = (firstIso?: string, lastIso?: string) => {
-  const first = toKstDate(firstIso);
-  const last = toKstDate(lastIso);
-  if (!first) return '';
-  const firstDot = first.replaceAll('-', '.');
-  if (!last || last === first) return firstDot;
-  return last.slice(0, 4) === first.slice(0, 4)
-    ? `${firstDot}-${last.slice(5).replace('-', '.')}`
-    : `${firstDot}-${last.replaceAll('-', '.')}`;
 };
 
 const OPENHOUSE_MAIN_LIST_QUERY = `*[_type == "openHouse" && defined(sessions[0].startAt)] | order(dateTime(sessions[0].startAt) desc) {

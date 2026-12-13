@@ -12,10 +12,10 @@ type MobileHeaderProps = {
     label: string;
     href: string;
   }[];
-  isHeaderVisible: boolean;
+  activeHref: string | null;
 };
 
-const MobileHeader = ({ menuItems, isHeaderVisible }: MobileHeaderProps) => {
+const MobileHeader = ({ menuItems, activeHref }: MobileHeaderProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // portal은 클라이언트에서만 document.body에 접근 가능
@@ -24,13 +24,6 @@ const MobileHeader = ({ menuItems, isHeaderVisible }: MobileHeaderProps) => {
     () => true,
     () => false,
   );
-
-  // 헤더가 스크롤로 숨겨지면 열려있던 메뉴도 자동으로 닫기
-  useEffect(() => {
-    if (!isHeaderVisible) {
-      setIsMenuOpen(false);
-    }
-  }, [isHeaderVisible]);
 
   // 메뉴 열려있는 동안 배경 스크롤 막기
   useEffect(() => {
@@ -43,7 +36,7 @@ const MobileHeader = ({ menuItems, isHeaderVisible }: MobileHeaderProps) => {
   return (
     <>
       <div
-        className={`relative flex h-20 w-full items-center justify-center overflow-hidden bg-white ${isMenuOpen && 'hidden'}`}
+        className={`relative flex h-20 w-full items-center justify-center overflow-hidden bg-white ${isMenuOpen ? 'hidden' : ''}`}
       >
         <Link
           href="/"
@@ -92,16 +85,23 @@ const MobileHeader = ({ menuItems, isHeaderVisible }: MobileHeaderProps) => {
             </div>
 
             <nav className="flex flex-col items-start justify-start gap-5 px-8.25 pt-11.25 text-[clamp(14px,3.5vw,24px)]">
-              {menuItems.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setIsMenuOpen(false)}
-                  className="self-stretch text-left text-sm"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {menuItems.map((item) => {
+                const isActive = item.href === activeHref;
+
+                return (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={`self-stretch text-left text-sm ${
+                      isActive ? 'font-bold text-black' : ''
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>,
           document.body,

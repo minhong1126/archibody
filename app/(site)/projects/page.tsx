@@ -1,4 +1,4 @@
-import MainFooter from '@/components/common/Footer';
+import Footer from '@/components/common/Footer';
 import ProjectsListSection from '@/components/projects/ProjectsListSection';
 
 const Page = () => {
@@ -6,7 +6,7 @@ const Page = () => {
     <>
       <ProjectsListSection />
       <div className="lg:hidden">
-        <MainFooter />
+        <Footer />
       </div>
     </>
   );

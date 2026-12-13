@@ -2,15 +2,11 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import getProgramDescList from '@/feature/programs/getProgramDescList';
 
-const softShadow =
-  'shadow-[0px_16px_28.5px_0px_rgba(0,0,0,0.05),inset_-5px_1px_19px_0px_rgba(255,255,255,1)]';
-
 const ProgramMainList = () => {
   const programDescList = getProgramDescList();
 
   return (
     <section className="w-full px-[10%]">
-      <h2 className="section-title">건축주 참여 프로그램</h2>
       <ul className="mt-10 flex flex-col gap-5 lg:mt-20 lg:gap-17.5">
         {programDescList.map((program) => (
           <li key={program.index}>
@@ -26,12 +22,12 @@ const ProgramMainList = () => {
             >
               <div
                 aria-hidden
-                className={`pointer-events-none absolute inset-0 hidden rounded-[40px] bg-linear-to-b from-stone-300/20 to-white/20 opacity-50 transition-opacity group-hover:opacity-100 lg:block ${softShadow}`}
+                className={`shadow-soft pointer-events-none absolute inset-0 hidden rounded-[40px] bg-linear-to-b from-stone-300/20 to-white/20 opacity-50 transition-opacity group-hover:opacity-100 lg:block`}
               />
 
               <div className="relative flex items-center gap-3 lg:items-start lg:justify-end lg:gap-10">
                 <span
-                  className={`grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-b ${program.accent} to-white/5 lg:size-16 ${softShadow}`}
+                  className={`grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-b ${program.accent} shadow-soft to-white/5 lg:size-16`}
                 >
                   <span className="text-base font-bold text-zinc-500 lg:text-3xl">
                     {program.index}

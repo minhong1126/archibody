@@ -1,12 +1,5 @@
-import React from 'react';
 import OpenhouseDetail from '@/components/programs/OpenhouseDetail';
 
-const Page = () => {
-  return (
-    <div>
-      <OpenhouseDetail />
-    </div>
-  );
-};
+const Page = () => <OpenhouseDetail />;
 
 export default Page;

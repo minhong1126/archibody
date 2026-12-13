@@ -1,11 +1,5 @@
 import ProgramDetailList from '@/components/programs/ProgramDetailList';
 
-const Page = async () => {
-  return (
-    <>
-      <ProgramDetailList program="workshop" />
-    </>
-  );
-};
+const Page = () => <ProgramDetailList program="workshop" />;
 
 export default Page;

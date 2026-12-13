@@ -2,6 +2,7 @@
 // feature/programs/getWorkshopMainList.ts
 // 워크샵 전체 목록 (연도 필터·페이지 나누기는 화면에서 처리)
 
+import { toKstDate } from '@/lib/date';
 import { client } from '@/sanity/lib/client';
 
 export type WorkshopCard = {
@@ -13,17 +14,6 @@ export type WorkshopCard = {
   subtitle?: string;
   thumbnail: any;
 };
-
-/** Sanity datetime(UTC) → 한국 시간 날짜 YYYY-MM-DD */
-const toKstDate = (iso?: string) =>
-  iso
-    ? new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'Asia/Seoul',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-      }).format(new Date(iso))
-    : '';
 
 /** 시작 일시 (예전 'date' 필드로 입력한 게시물도 함께 읽음) */
 const START = `coalesce(startAt, date + "T00:00:00+09:00")`;

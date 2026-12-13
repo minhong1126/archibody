@@ -1,17 +1,19 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
 import { PortableText, type PortableTextComponents } from 'next-sanity';
-import {
-  getWorkshopDetailData,
-  type WorkshopDetail as WorkshopDetailData,
-} from '@/feature/programs/getWorkshopDetailData';
+import DetailNotFound from '@/components/common/DetailNotFound';
+import { getWorkshopDetailData } from '@/feature/programs/getWorkshopDetailData';
+import { formatDot } from '@/lib/date';
+import { useDetailData } from '@/lib/useDetailData';
 import { urlFor } from '@/sanity/lib/image';
-
-/** 2026-06-13 → 2026.06.13 */
-const formatDot = (date?: string) => date?.replaceAll('-', '.') ?? '';
+import {
+  ContactAddress,
+  INFO_INSET,
+  Poster,
+  POSTER_BOX,
+  SECTION_CLASS,
+} from './DetailShared';
 
 /** ISO 일시 → 한국 시간 기준 { 날짜: 2026년 6월 13일 (토), 시간: 14:00 } */
 const kstParts = (iso: string) => {
@@ -124,59 +126,19 @@ const bodyComponents: PortableTextComponents = {
   },
 };
 
-/** 공통 레이아웃: 좌우 여백 37px → 231px (1920px에서 내용 폭 1458px) */
-const SECTION_CLASS =
-  'mx-auto w-full max-w-[1920px] px-[clamp(37px,12.63vw_-_11.5px,231px)] pb-[clamp(56px,7vw,137px)]';
-
 /** 단계 카드 그리드: 모바일·태블릿 1열 → 데스크탑 한 줄에 전부 (개수만큼 균등 분할), 폭은 섹션 여백 안 */
 const STEPS_GRID_CLASS =
   'mt-[clamp(46px,30.75px_+_3.97vw,107px)] grid grid-cols-1 gap-[clamp(10px,7.5px_+_0.65vw,20px)] lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none';
-
-/**
-  일시·본문·문의 영역: 프로그램 정보보다 항상 안쪽으로 들어가도록 좌우 추가 여백
-  12px → 229px (1920px에서 내용 폭 1000px)
-*/
-const INFO_INSET = 'px-[clamp(12px,14.13vw_-_42.25px,229px)]';
 
 /** 프로그램 정보 → 일시 영역 간격: 64px → 154px */
 const INFO_TOP_GAP = 'mt-[clamp(64px,41.5px_+_5.86vw,154px)]';
 
 const WorkshopDetail = () => {
-  const params = useParams<{ urlTitle: string }>();
-  const urlTitle = params?.urlTitle ? decodeURIComponent(params.urlTitle) : '';
-
-  const [post, setPost] = useState<WorkshopDetailData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // 주소에서 값을 못 읽어도 로딩이 끝나도록
-    if (!urlTitle) {
-      setLoading(false);
-      return;
-    }
-
-    const fetchPost = async () => {
-      try {
-        setPost(await getWorkshopDetailData(urlTitle));
-      } catch (error) {
-        console.error('워크샵 상세 데이터를 불러오지 못했습니다:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchPost();
-  }, [urlTitle]);
+  const { data: post, loading } = useDetailData(getWorkshopDetailData);
 
   if (loading) return <WorkshopDetailSkeleton />;
-
-  if (!post) {
-    return (
-      <div className="w-full py-[clamp(80px,10vw,144px)] text-center text-[clamp(13px,11px_+_0.52vw,18px)] text-neutral-400">
-        해당 게시물을 찾을 수 없습니다.
-      </div>
-    );
-  }
+  if (!post)
+    return <DetailNotFound message="해당 게시물을 찾을 수 없습니다." />;
 
   const infoItems = [
     // 일시는 항상 표시 (시작 일시가 없으면 예전 날짜 → 그것도 없으면 '-')
@@ -194,37 +156,28 @@ const WorkshopDetail = () => {
       <header className="mx-auto flex max-w-64 flex-col items-center text-center lg:max-w-none lg:flex-row lg:items-start lg:justify-between lg:gap-[clamp(16px,2vw,40px)] lg:text-left">
         {/* 제목 + 부제: 세로 */}
         <div className="flex flex-col items-center lg:items-start">
-          <h1 className="mb-2.5 text-[clamp(16px,11px_+_1.3vw,36px)] leading-normal font-semibold whitespace-pre-line text-zinc-800 lg:mb-[clamp(8px,0.8vw,16px)] lg:leading-none lg:text-neutral-800">
+          <h1 className="text-title mb-2.5 leading-normal font-semibold whitespace-pre-line text-zinc-800 lg:mb-[clamp(8px,0.8vw,16px)] lg:leading-none lg:text-neutral-800">
             {post.title}
           </h1>
           {post.subtitle && (
-            <p className="leading-2.8 lg:leading-1.2 text-[clamp(10px,8px_+_0.52vw,18px)] text-neutral-500 lg:text-zinc-800">
+            <p className="leading-2.8 lg:leading-1.2 text-caption text-neutral-500 lg:text-zinc-800">
               {post.subtitle}
             </p>
           )}
         </div>
 
         {/* 날짜: 모바일은 부제 아래, 데스크탑은 오른쪽 끝 */}
-        <p className="leading-2.8 lg:leading-1.2 shrink-0 text-[clamp(10px,8px_+_0.52vw,18px)] text-neutral-500 lg:text-zinc-500">
+        <p className="leading-2.8 lg:leading-1.2 text-caption shrink-0 text-neutral-500 lg:text-zinc-500">
           {formatDot(post.date)}
         </p>
       </header>
 
-      {/* 포스터: 모바일 332px → 데스크탑 836px */}
-      {post.thumbnail && (
-        <div className="mx-auto mt-[clamp(40px,10px_+_7.75vw,159px)] aspect-square w-full max-w-209 overflow-hidden shadow-[0px_16px_28.5px_0px_rgba(0,0,0,0.05)]">
-          <img
-            src={urlFor(post.thumbnail).width(1600).auto('format').url()}
-            alt={post.thumbnail.alt ?? post.title}
-            className="size-full object-cover"
-          />
-        </div>
-      )}
+      {post.thumbnail && <Poster image={post.thumbnail} title={post.title} />}
 
       {/* 프로그램 정보 */}
       {post.steps && post.steps.length > 0 && (
         <section className="mt-[clamp(57px,34px_+_6vw,149px)]">
-          <h2 className="text-center text-[clamp(16px,11px_+_1.3vw,36px)] font-semibold text-zinc-800 lg:text-neutral-800">
+          <h2 className="text-title text-center font-semibold text-zinc-800 lg:text-neutral-800">
             프로그램 정보
           </h2>
           <ol className={STEPS_GRID_CLASS}>
@@ -234,11 +187,11 @@ const WorkshopDetail = () => {
                 className="flex flex-col overflow-hidden rounded-[10px] bg-zinc-400/50"
               >
                 {/* 머리: 24px → 64px */}
-                <p className="flex h-[clamp(24px,14px_+_2.6vw,64px)] shrink-0 items-center justify-center text-[clamp(12px,9px_+_0.78vw,24px)] font-semibold text-zinc-800">
+                <p className="text-body-lg flex h-[clamp(24px,14px_+_2.6vw,64px)] shrink-0 items-center justify-center font-semibold text-zinc-800">
                   {step.title}
                 </p>
                 {/* 몸통: 56px → 128px */}
-                <p className="flex min-h-[clamp(56px,38px_+_4.69vw,128px)] flex-1 items-center justify-center bg-neutral-50 px-[0.8em] py-[0.4em] text-center text-[clamp(12px,10px_+_0.52vw,20px)] leading-[clamp(16px,11px_+_1.04vw,32px)] font-medium whitespace-pre-line text-zinc-700">
+                <p className="text-body flex min-h-[clamp(56px,38px_+_4.69vw,128px)] flex-1 items-center justify-center bg-neutral-50 px-[0.8em] py-[0.4em] text-center leading-[clamp(16px,11px_+_1.04vw,32px)] font-medium whitespace-pre-line text-zinc-700">
                   {step.description}
                 </p>
               </li>
@@ -253,11 +206,11 @@ const WorkshopDetail = () => {
       >
         {/* 일시·장소 등의 설명 */}
         {infoItems.length > 0 && (
-          <dl className="leading-1.4 flex flex-col gap-[clamp(20px,19px_+_0.26vw,24px)] text-[clamp(12px,10px_+_0.52vw,20px)]">
+          <dl className="leading-1.4 text-body flex flex-col gap-[clamp(20px,19px_+_0.26vw,24px)]">
             {infoItems.map(({ label, value }) => (
               <div key={label} className="flex">
                 {/* 라벨 칸: 36px → 80px */}
-                <dt className="w-[clamp(36px,25px_+_2.87vw,80px)] shrink-0 font-medium text-zinc-800 lg:font-semibold">
+                <dt className="w-label shrink-0 font-medium text-zinc-800 lg:font-semibold">
                   {label}
                 </dt>
                 <dd className="min-w-0 text-neutral-600">{value}</dd>
@@ -267,29 +220,12 @@ const WorkshopDetail = () => {
         )}
 
         {post.body && post.body.length > 0 && (
-          <div className="text-[clamp(12px,9px_+_0.78vw,24px)] leading-[clamp(16px,10px_+_1.5625vw,40px)] break-keep text-neutral-700">
+          <div className="text-body-lg leading-[clamp(16px,10px_+_1.5625vw,40px)] break-keep text-neutral-700">
             <PortableText value={post.body} components={bodyComponents} />
           </div>
         )}
 
-        {/* 신청 및 문의 (모든 게시물 공통) */}
-        <address className="text-[clamp(12px,9px_+_0.78vw,24px)] leading-[clamp(16px,11px_+_1.302vw,36px)] text-neutral-700 not-italic">
-          신청 및 문의:
-          <br />
-          건축사사무소 몸 대표 <strong className="font-semibold">임보라</strong>
-          <br />
-          <br />
-          <a href="tel:010-2338-6557" className="hover:underline">
-            T. 010-2338-6557
-          </a>
-          <br />
-          <a
-            href="mailto:architecturebody@gmail.com"
-            className="hover:underline"
-          >
-            E. architecturebody@gmail.com
-          </a>
-        </address>
+        <ContactAddress textSize="text-body-lg" />
       </div>
     </article>
   );
@@ -306,7 +242,7 @@ const WorkshopDetailSkeleton = () => (
     </div>
 
     {/* 포스터 */}
-    <div className="mx-auto mt-[clamp(40px,10px_+_7.75vw,159px)] aspect-square w-full max-w-209 bg-neutral-200" />
+    <div className={`${POSTER_BOX} bg-neutral-200`} />
 
     {/* 프로그램 정보 */}
     <div className="mx-auto mt-[clamp(57px,34px_+_6vw,149px)] h-[clamp(16px,11px_+_1.3vw,36px)] w-[clamp(100px,11vw,208px)] bg-neutral-200" />

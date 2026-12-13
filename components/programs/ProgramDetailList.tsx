@@ -11,6 +11,7 @@ import {
 import Link from 'next/link';
 import { getOpenhouseMainList } from '@/feature/programs/getOpenhouseMainList';
 import { getWorkshopMainList } from '@/feature/programs/getWorkshopMainList';
+import { formatDot } from '@/lib/date';
 import { urlFor } from '@/sanity/lib/image';
 
 export type ProgramKind = 'workshop' | 'openHouse';
@@ -76,8 +77,6 @@ const useIsMobile = () =>
 /** 페이지 번호를 몇 개씩 보여줄지 */
 const PAGE_GROUP = 4;
 
-const formatDate = (date?: string) => date?.replaceAll('-', '.') ?? '';
-
 /*
   ProjectSection과 같은 틀
   - section 여백·간격, 제목 크기, 필터 탭 글자·색·간격
@@ -87,7 +86,7 @@ const formatDate = (date?: string) => date?.replaceAll('-', '.') ?? '';
 
 /** 카드 그리드 (실제 목록 · 스켈레톤 공통) */
 const GRID_CLASS =
-  'relative grid w-full grid-cols-1 gap-x-[clamp(0.75rem,2vw,1.75rem)] gap-y-[clamp(1.5rem,4vw,3.5rem)] sm:grid-cols-3 lg:grid-cols-4';
+  'relative grid w-full grid-cols-1 gap-x-grid-x gap-y-grid-y sm:grid-cols-3 lg:grid-cols-4';
 
 /** 필터 탭 줄 */
 const TABS_CLASS =
@@ -168,8 +167,8 @@ const ProgramDetailList = ({ program }: { program: ProgramKind }) => {
   };
 
   return (
-    <section className="flex w-full flex-col items-start gap-[clamp(1.5rem,1.5vw,2.5rem)] px-[clamp(1.25rem,5vw,3rem)] py-[clamp(2.5rem,6vw,4rem)]">
-      <h1 className="section-title leading-1.4 text-left text-[clamp(1.5rem,3vw,2.25rem)] font-semibold">
+    <section className="px-page-x py-page-y flex w-full flex-col items-start gap-[clamp(1.5rem,1.5vw,2.5rem)]">
+      <h1 className="leading-1.4 text-[clamp(1.5rem,3vw,2.25rem)] font-semibold">
         {config.title[0]}
         <br />
         {config.title[1]}
@@ -269,7 +268,7 @@ const CardFrame = ({
     <>
       {/* 이미지: 모바일 시안의 가로형(336:174) → sm 이상 정사각형 */}
       <div
-        className={`relative aspect-[336/174] w-full overflow-hidden shadow-[0px_16px_28.5px_0px_rgba(0,0,0,0.05)] sm:aspect-square ${
+        className={`shadow-card relative aspect-[336/174] w-full overflow-hidden sm:aspect-square ${
           skeleton ? 'bg-neutral-200' : 'bg-zinc-100'
         }`}
       >
@@ -304,7 +303,7 @@ const PostCard = ({
 }) => {
   const { title, date, dateRange, subtitle, thumbnail } = post;
   // 오픈하우스는 회차 기간(2025.10.19-10.20), 워크샵은 날짜(2026.06.13)
-  const meta = [dateRange || formatDate(date), subtitle]
+  const meta = [dateRange || formatDot(date), subtitle]
     .filter(Boolean)
     .join(' ');
 
