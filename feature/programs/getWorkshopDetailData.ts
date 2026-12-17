@@ -2,7 +2,6 @@
 // feature/programs/getWorkshopDetailData.ts
 // 워크샵 상세 (urlTitle로 게시물 하나)
 
-import type { PortableTextBlock } from 'next-sanity';
 import { toKstDate } from '@/lib/date';
 import { client } from '@/sanity/lib/client';
 
@@ -16,13 +15,6 @@ export type WorkshopDetail = {
   thumbnail: any;
   /** 시작 일시 (ISO) */
   startAt: string;
-  /** 종료 일시 (ISO, 없을 수 있음) */
-  endAt?: string;
-  steps?: { _key: string; title: string; description?: string }[];
-  place?: string;
-  capacity?: string;
-  fee?: string;
-  body?: PortableTextBlock[];
 };
 
 /** 시작 일시 (예전 'date' 필드로 입력한 게시물도 함께 읽음) */
@@ -34,13 +26,7 @@ const WORKSHOP_DETAIL_QUERY = `*[_type == "workshopPost" && urlTitle.current == 
   "urlTitle": urlTitle.current,
   subtitle,
   thumbnail,
-  "startAt": ${START},
-  endAt,
-  steps[] { _key, title, description },
-  place,
-  capacity,
-  fee,
-  body
+  "startAt": ${START}
 }`;
 
 export const getWorkshopDetailData = async (

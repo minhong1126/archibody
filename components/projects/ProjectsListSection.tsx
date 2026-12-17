@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   getProjectMainList,
@@ -9,12 +9,10 @@ import {
 import { formatYearMonth } from '@/lib/date';
 import { urlFor } from '@/sanity/lib/image';
 
-const regions = ['전체', '경기', '강원', '충남/충북', '전남/전북', '기타'];
 const PAGE_SIZE = 8;
 
 const ProjectContent = () => {
   const [projects, setProjects] = useState<SanityProject[]>([]);
-  const [activeRegion, setActiveRegion] = useState('전체');
   const [activePage, setActivePage] = useState(1);
   const [isFetched, setIsFetched] = useState(false);
 
@@ -32,44 +30,14 @@ const ProjectContent = () => {
     fetchProjects();
   }, []);
 
-  const filtered = useMemo(() => {
-    if (activeRegion === '전체') return projects;
-
-    return projects.filter((p) => {
-      if (!p.region) return false;
-
-      const cleanProjectRegion = p.region.replace(/\s+/g, '');
-      const cleanActiveRegion = activeRegion.replace(/\s+/g, '');
-
-      if (cleanActiveRegion.includes('/')) {
-        const parts = cleanActiveRegion.split('/');
-        return parts.some(
-          (part) =>
-            cleanProjectRegion.includes(part) ||
-            part.includes(cleanProjectRegion),
-        );
-      }
-
-      return (
-        cleanProjectRegion.includes(cleanActiveRegion) ||
-        cleanActiveRegion.includes(cleanProjectRegion)
-      );
-    });
-  }, [activeRegion, projects]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(projects.length / PAGE_SIZE));
   const safePage = Math.min(activePage, totalPages);
-  const paginated = filtered.slice(
+  const paginated = projects.slice(
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE,
   );
   // 항상 8칸 자리를 차지하도록 부족한 만큼 빈 칸 추가
   const emptySlots = PAGE_SIZE - paginated.length;
-
-  const handleRegionChange = (region: string) => {
-    setActiveRegion(region);
-    setActivePage(1);
-  };
 
   if (!isFetched) {
     return <ProjectSkeletonGrid />;
@@ -77,20 +45,6 @@ const ProjectContent = () => {
 
   return (
     <>
-      <div className="flex w-full items-center gap-[clamp(1rem,2.5vw,1.5rem)] overflow-x-auto">
-        {regions.map((region) => (
-          <button
-            key={region}
-            onClick={() => handleRegionChange(region)}
-            className={`shrink-0 text-[clamp(0.75rem,1.2vw,1.125rem)] whitespace-nowrap transition-colors ${
-              activeRegion === region ? 'text-[#353535]' : 'text-[#9F9F9F]'
-            }`}
-          >
-            {region}
-          </button>
-        ))}
-      </div>
-
       <div className="gap-x-grid-x gap-y-grid-y relative grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
         {paginated.map((project) => (
           <div key={project._id} className="group flex flex-col items-start">
@@ -168,7 +122,6 @@ const ProjectContent = () => {
 
 const ProjectSkeletonGrid = () => (
   <div className="flex w-full animate-pulse flex-col gap-6">
-    <div className="h-6 w-full max-w-md rounded bg-neutral-200" />
     <div className="gap-x-grid-x gap-y-grid-y grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: PAGE_SIZE }).map((_, i) => (
         <div key={i} className="flex flex-col gap-2">

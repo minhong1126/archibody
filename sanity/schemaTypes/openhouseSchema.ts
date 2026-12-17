@@ -82,7 +82,7 @@ export const openhouseSchema = defineType({
       name: 'sessions',
       title: '일시 (회차)',
       description:
-        '형식: 회차별 날짜·시간 (최소 1개). 회차 순서대로 추가하면 1차, 2차… 이름이 자동으로 붙고, 목록의 날짜(예: 2025.10.19-10.20)와 연도 필터도 여기서 만들어집니다.',
+        '형식: 회차별 날짜·시간 (최소 1개). 회차 순서대로 추가하세요. 목록·상세 페이지의 날짜(예: 2025.10.19-10.20)가 여기서 만들어집니다.',
       type: 'array',
       of: [
         defineArrayMember({
@@ -170,23 +170,6 @@ export const openhouseSchema = defineType({
           preview: { select: { title: 'title' } },
         }),
       ],
-    }),
-
-    // ───────── 장소 · 신청 ─────────
-    defineField({
-      name: 'place',
-      title: '장소',
-      description:
-        '형식: 한 줄 텍스트 (주소 + 필요하면 괄호로 안내) · 예: 강원도 원주시 호저면 (상세 주소는 신청 시 공지)',
-      type: 'string',
-    }),
-    defineField({
-      name: 'apply',
-      title: '신청 방법',
-      description:
-        '형식: 여러 줄 텍스트, Enter로 줄바꿈 · 예: 문자 또는 메일 신청 ⏎ 오픈하우스 해당 회차 / 성함 / 연락처 / 참석 인원',
-      type: 'text',
-      rows: 3,
     }),
   ],
   orderings: [

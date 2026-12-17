@@ -29,9 +29,6 @@ export type OpenhouseDetail = {
   themes?: OpenhouseBlockItem[];
   /** 오픈하우스 프로그램 (순서대로 01, 02…) */
   steps?: OpenhouseBlockItem[];
-  place?: string;
-  /** 신청 방법 (여러 줄 텍스트) */
-  apply?: string;
 };
 
 const OPENHOUSE_DETAIL_QUERY = `*[_type == "openHouse" && urlTitle.current == $urlTitle][0] {
@@ -42,9 +39,7 @@ const OPENHOUSE_DETAIL_QUERY = `*[_type == "openHouse" && urlTitle.current == $u
   thumbnail,
   sessions[] { _key, startAt },
   themes[] { _key, title, description },
-  steps[] { _key, title, description },
-  place,
-  apply
+  steps[] { _key, title, description }
 }`;
 
 export const getOpenhouseDetailData = async (

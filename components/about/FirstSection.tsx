@@ -1,40 +1,10 @@
-import { IoIosArrowRoundForward } from 'react-icons/io';
+import Image from 'next/image';
+import aboutImage from '@/public/about/about-image.png';
 
 const FirstSection = () => {
   return (
     <section className="flex w-full flex-col items-center justify-center gap-[clamp(1.5rem,5vw,4rem)] px-[calc(42/390*100%)] py-[5%]">
-      <div className="@container flex w-full max-w-160 items-center justify-center">
-        <div className="shadow-soft relative aspect-square w-full max-w-2xs min-w-18 flex-1 rounded-full bg-linear-to-b from-[#666666]/5 to-white/5">
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
-            <span className="text-center text-[clamp(0.8rem,5cqw,2rem)] font-semibold text-[#5C5C5C]">
-              건강한 집
-            </span>
-            <span className="text-[clamp(0.65rem,3.5cqw,1.5rem)] font-medium text-[#BDBDBD]">
-              Software
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-[0.5] items-center justify-center">
-          <IoIosArrowRoundForward className="size-[clamp(1.25rem,6cqw,3rem)] shrink-0 text-[#CFCFCF]" />
-        </div>
-
-        <div
-          className={[
-            'relative aspect-square w-full max-w-2xs min-w-18 flex-1 rounded-full',
-            'shadow-soft bg-linear-to-b from-[#666666]/5 to-white/5',
-          ].join(' ')}
-        >
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 px-2">
-            <span className="text-center text-[clamp(0.8rem,5cqw,2rem)] font-semibold text-[#5C5C5C]">
-              건강한 삶
-            </span>
-            <span className="text-[clamp(0.65rem,3.5cqw,1.5rem)] font-medium text-[#BDBDBD]">
-              Hardware
-            </span>
-          </div>
-        </div>
-      </div>
+      <Image src={aboutImage} alt="about" className="h-auto w-full" />
 
       <div className="text-about leading-about max-w-[clamp(18rem,60vw,56.25rem)] text-center font-normal break-keep text-[#707070]">
         <span className="font-semibold">몸</span>은
@@ -48,6 +18,26 @@ const FirstSection = () => {
         <br className="lg:hidden" />
         <span className="font-semibold text-neutral-700">내 몸에 맞는 집</span>
         입니다.
+      </div>
+
+      <div className="text-about leading-about max-w-[clamp(18rem,60vw,56.25rem)] text-center font-normal break-keep text-[#707070]">
+        <span className="font-semibold">집 짓기</span>는 터를 고르고 알맞은
+        크기와 형태의 집을
+        <br className="lg:hidden" /> 알맞은 자리에 놓고 필요한 것들로 채워
+        나가는 것.
+        <br />
+        <br className="lg:hidden" />
+        <span className="font-semibold text-[#4B4B4B]">
+          내 집을 짓고 살아간다
+        </span>
+        는 의미는
+        <br className="lg:hidden" /> 우리의 삶을
+        <span className="font-semibold"> 우리 모양대로</span> 만들어가는 즐거운
+        여정입니다.
+        <br />
+        <br className="lg:hidden" />
+        집을 짓고자 하는 모든 분들께
+        <br className="lg:hidden" /> 편안하고 반가운 길동무가 되고 싶습니다.
       </div>
     </section>
   );

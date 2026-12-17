@@ -1,137 +1,10 @@
-/* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { PortableText, type PortableTextComponents } from 'next-sanity';
 import DetailNotFound from '@/components/common/DetailNotFound';
 import { getWorkshopDetailData } from '@/feature/programs/getWorkshopDetailData';
 import { formatDot } from '@/lib/date';
 import { useDetailData } from '@/lib/useDetailData';
-import { urlFor } from '@/sanity/lib/image';
-import {
-  ContactAddress,
-  INFO_INSET,
-  Poster,
-  POSTER_BOX,
-  SECTION_CLASS,
-} from './DetailShared';
-
-/** ISO 일시 → 한국 시간 기준 { 날짜: 2026년 6월 13일 (토), 시간: 14:00 } */
-const kstParts = (iso: string) => {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('ko-KR', {
-      timeZone: 'Asia/Seoul',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      weekday: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    })
-      .formatToParts(new Date(iso))
-      .map((p) => [p.type, p.value]),
-  );
-  return {
-    day: `${parts.year}년 ${parts.month}월 ${parts.day}일 (${parts.weekday})`,
-    time: `${parts.hour}:${parts.minute}`,
-  };
-};
-
-/**
-  시작·종료 일시 → 2026년 6월 13일 (토) 14:00 - 17:00
-  종료가 다른 날이면 → 2026년 6월 13일 (토) 14:00 - 2026년 6월 14일 (일) 12:00
-  예전 게시물(날짜만 입력)은 시간 없이 날짜만 표시
-*/
-const formatSchedule = (startAt?: string, endAt?: string) => {
-  if (!startAt) return '';
-  const start = kstParts(startAt);
-  const dateOnly =
-    !startAt.includes('T') || startAt.endsWith('T00:00:00+09:00');
-  if (dateOnly && !endAt) return start.day;
-
-  const startText = `${start.day} ${start.time}`;
-  if (!endAt) return startText;
-
-  const end = kstParts(endAt);
-  return end.day === start.day
-    ? `${startText} - ${end.time}`
-    : `${startText} - ${end.day} ${end.time}`;
-};
-
-/** 본문(에디터) 서식 → 스타일 */
-const bodyComponents: PortableTextComponents = {
-  block: {
-    // 빈 줄도 한 줄 높이를 유지
-    normal: ({ children }) => <p className="min-h-[1lh]">{children}</p>,
-    h2: ({ children }) => (
-      <h2 className="mt-[1.2em] text-[1.25em] font-semibold text-zinc-800">
-        {children}
-      </h2>
-    ),
-    h3: ({ children }) => (
-      <h3 className="mt-[1em] text-[1.1em] font-semibold text-zinc-800">
-        {children}
-      </h3>
-    ),
-    blockquote: ({ children }) => (
-      <blockquote className="my-[0.6em] border-l-2 border-neutral-300 pl-[1em] text-neutral-500">
-        {children}
-      </blockquote>
-    ),
-  },
-  list: {
-    bullet: ({ children }) => (
-      <ul className="list-disc pl-[1.4em]">{children}</ul>
-    ),
-    number: ({ children }) => (
-      <ol className="list-decimal pl-[1.4em]">{children}</ol>
-    ),
-  },
-  marks: {
-    strong: ({ children }) => (
-      <strong className="font-semibold">{children}</strong>
-    ),
-    em: ({ children }) => <em className="italic">{children}</em>,
-    underline: ({ children }) => <span className="underline">{children}</span>,
-    'strike-through': ({ children }) => (
-      <span className="line-through">{children}</span>
-    ),
-    link: ({ value, children }) => (
-      <a
-        href={value?.href}
-        {...(value?.blank && { target: '_blank', rel: 'noopener noreferrer' })}
-        className="underline underline-offset-2 hover:text-zinc-900"
-      >
-        {children}
-      </a>
-    ),
-  },
-  types: {
-    image: ({ value }) =>
-      value?.asset ? (
-        <figure className="my-[1em]">
-          <img
-            src={urlFor(value).width(1200).auto('format').url()}
-            alt={value.alt ?? ''}
-            loading="lazy"
-            className="w-full"
-          />
-          {value.caption && (
-            <figcaption className="mt-[0.4em] text-[0.8em] text-neutral-500">
-              {value.caption}
-            </figcaption>
-          )}
-        </figure>
-      ) : null,
-  },
-};
-
-/** 단계 카드 그리드: 모바일·태블릿 1열 → 데스크탑 한 줄에 전부 (개수만큼 균등 분할), 폭은 섹션 여백 안 */
-const STEPS_GRID_CLASS =
-  'mt-[clamp(46px,30.75px_+_3.97vw,107px)] grid grid-cols-1 gap-[clamp(10px,7.5px_+_0.65vw,20px)] lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none';
-
-/** 프로그램 정보 → 일시 영역 간격: 64px → 154px */
-const INFO_TOP_GAP = 'mt-[clamp(64px,41.5px_+_5.86vw,154px)]';
+import { Poster, POSTER_BOX, SECTION_CLASS } from './DetailShared';
 
 const WorkshopDetail = () => {
   const { data: post, loading } = useDetailData(getWorkshopDetailData);
@@ -139,17 +12,6 @@ const WorkshopDetail = () => {
   if (loading) return <WorkshopDetailSkeleton />;
   if (!post)
     return <DetailNotFound message="해당 게시물을 찾을 수 없습니다." />;
-
-  const infoItems = [
-    // 일시는 항상 표시 (시작 일시가 없으면 예전 날짜 → 그것도 없으면 '-')
-    {
-      label: '일시',
-      value: formatSchedule(post.startAt ?? post.date, post.endAt) || '-',
-    },
-    { label: '장소', value: post.place },
-    { label: '인원', value: post.capacity },
-    { label: '참가비', value: post.fee },
-  ].filter((item) => item.value);
 
   return (
     <article className={SECTION_CLASS}>
@@ -173,60 +35,6 @@ const WorkshopDetail = () => {
       </header>
 
       {post.thumbnail && <Poster image={post.thumbnail} title={post.title} />}
-
-      {/* 프로그램 정보 */}
-      {post.steps && post.steps.length > 0 && (
-        <section className="mt-[clamp(57px,34px_+_6vw,149px)]">
-          <h2 className="text-title text-center font-semibold text-zinc-800 lg:text-neutral-800">
-            프로그램 정보
-          </h2>
-          <ol className={STEPS_GRID_CLASS}>
-            {post.steps.map((step) => (
-              <li
-                key={step._key}
-                className="flex flex-col overflow-hidden rounded-[10px] bg-zinc-400/50"
-              >
-                {/* 머리: 24px → 64px */}
-                <p className="text-body-lg flex h-[clamp(24px,14px_+_2.6vw,64px)] shrink-0 items-center justify-center font-semibold text-zinc-800">
-                  {step.title}
-                </p>
-                {/* 몸통: 56px → 128px */}
-                <p className="text-body flex min-h-[clamp(56px,38px_+_4.69vw,128px)] flex-1 items-center justify-center bg-neutral-50 px-[0.8em] py-[0.4em] text-center leading-[clamp(16px,11px_+_1.04vw,32px)] font-medium whitespace-pre-line text-zinc-700">
-                  {step.description}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {/* 일시·장소·인원·참가비 + 본문 + 문의: 프로그램 정보보다 안쪽, 글은 왼쪽 정렬 */}
-      <div
-        className={`flex w-full flex-col items-start gap-[clamp(64px,48px_+_4.17vw,128px)] text-left ${INFO_INSET} ${INFO_TOP_GAP}`}
-      >
-        {/* 일시·장소 등의 설명 */}
-        {infoItems.length > 0 && (
-          <dl className="leading-1.4 text-body flex flex-col gap-[clamp(20px,19px_+_0.26vw,24px)]">
-            {infoItems.map(({ label, value }) => (
-              <div key={label} className="flex">
-                {/* 라벨 칸: 36px → 80px */}
-                <dt className="w-label shrink-0 font-medium text-zinc-800 lg:font-semibold">
-                  {label}
-                </dt>
-                <dd className="min-w-0 text-neutral-600">{value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-
-        {post.body && post.body.length > 0 && (
-          <div className="text-body-lg leading-[clamp(16px,10px_+_1.5625vw,40px)] break-keep text-neutral-700">
-            <PortableText value={post.body} components={bodyComponents} />
-          </div>
-        )}
-
-        <ContactAddress textSize="text-body-lg" />
-      </div>
     </article>
   );
 };
@@ -243,29 +51,6 @@ const WorkshopDetailSkeleton = () => (
 
     {/* 포스터 */}
     <div className={`${POSTER_BOX} bg-neutral-200`} />
-
-    {/* 프로그램 정보 */}
-    <div className="mx-auto mt-[clamp(57px,34px_+_6vw,149px)] h-[clamp(16px,11px_+_1.3vw,36px)] w-[clamp(100px,11vw,208px)] bg-neutral-200" />
-    <div className={STEPS_GRID_CLASS}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <div
-          key={i}
-          className="h-[clamp(80px,52px_+_7.29vw,192px)] rounded-[10px] bg-neutral-200"
-        />
-      ))}
-    </div>
-
-    {/* 일시·장소 등 */}
-    <div
-      className={`flex w-full flex-col gap-[clamp(20px,19px_+_0.26vw,24px)] ${INFO_INSET} ${INFO_TOP_GAP}`}
-    >
-      {Array.from({ length: 4 }, (_, i) => (
-        <div
-          key={i}
-          className="h-[clamp(12px,10px_+_0.52vw,20px)] w-3/5 bg-neutral-200"
-        />
-      ))}
-    </div>
   </article>
 );
 

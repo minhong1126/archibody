@@ -4,7 +4,6 @@
 import {
   type ReactNode,
   useEffect,
-  useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
@@ -20,7 +19,7 @@ type Card = {
   _id: string;
   title: string;
   urlTitle: string;
-  /** 정렬·연도 탭 기준 날짜 (YYYY-MM-DD) */
+  /** 정렬 기준 날짜 (YYYY-MM-DD) */
   date: string;
   /** 카드에 보여줄 기간 (오픈하우스: 2025.10.19-10.20) — 없으면 date 사용 */
   dateRange?: string;
@@ -28,27 +27,24 @@ type Card = {
   thumbnail: any;
 };
 
-/** 전체 목록 조회 함수 (연도 필터·페이지 나누기는 화면에서 처리) */
+/** 전체 목록 조회 함수 (페이지 나누기는 화면에서 처리) */
 type FetchList = () => Promise<Card[]>;
 
-/** 프로그램별 설정: 제목 · 카드 라벨 · 상세 주소 · 데이터 조회 함수 */
+/** 프로그램별 설정: 카드 라벨 · 상세 주소 · 데이터 조회 함수 */
 const PROGRAM_CONFIG: Record<
   ProgramKind,
   {
-    title: [string, string];
     label: string;
     basePath: string;
     fetchList: FetchList;
   }
 > = {
   workshop: {
-    title: ['몸건축 워크샵', '원주 오픈하우스'],
     label: '워크샵',
     basePath: '/programs/workshop',
     fetchList: getWorkshopMainList,
   },
   openHouse: {
-    title: ['신규 프로젝트', '오픈하우스'],
     label: '오픈하우스',
     basePath: '/programs/openhouse',
     fetchList: getOpenhouseMainList,
@@ -79,7 +75,7 @@ const PAGE_GROUP = 4;
 
 /*
   ProjectSection과 같은 틀
-  - section 여백·간격, 제목 크기, 필터 탭 글자·색·간격
+  - section 여백·간격
   - 카드 그리드: 모바일 1열(최대 4개) → sm 3열 → lg 4열(8개), 같은 가로·세로 간격
   - 페이지 번호 글자·간격
 */
@@ -88,17 +84,9 @@ const PAGE_GROUP = 4;
 const GRID_CLASS =
   'relative grid w-full grid-cols-1 gap-x-grid-x gap-y-grid-y sm:grid-cols-3 lg:grid-cols-4';
 
-/** 필터 탭 줄 */
-const TABS_CLASS =
-  'flex w-full items-center gap-[clamp(1rem,2.5vw,1.5rem)] overflow-x-auto';
-
-/** 필터 탭 글자 */
-const TAB_TEXT = 'text-[clamp(0.75rem,1.2vw,1.125rem)]';
-
 const ProgramDetailList = ({ program }: { program: ProgramKind }) => {
   const config = PROGRAM_CONFIG[program];
 
-  const [year, setYear] = useState('');
   const [page, setPage] = useState(1);
   /** 전체 목록 (최신순) */
   const [posts, setPosts] = useState<Card[]>([]);
@@ -114,7 +102,7 @@ const ProgramDetailList = ({ program }: { program: ProgramKind }) => {
     setPage(1);
   }
 
-  // 전체 목록은 처음 한 번만 불러옴 (연도·페이지·화면 폭이 바뀌어도 다시 요청하지 않음)
+  // 전체 목록은 처음 한 번만 불러옴 (페이지·화면 폭이 바뀌어도 다시 요청하지 않음)
   useEffect(() => {
     let ignore = false;
 
@@ -136,74 +124,20 @@ const ProgramDetailList = ({ program }: { program: ProgramKind }) => {
     };
   }, [config]);
 
-  /** 연도 탭: 게시물 날짜의 연도 (최신순) */
-  const years = useMemo(
-    () =>
-      [...new Set(posts.map((p) => p.date?.slice(0, 4)).filter(Boolean))].sort(
-        (a, b) => b.localeCompare(a),
-      ),
-    [posts],
-  );
-
-  /** 선택한 연도의 게시물 */
-  const filtered = useMemo(
-    () => (year ? posts.filter((p) => p.date?.startsWith(year)) : posts),
-    [posts, year],
-  );
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   /** 현재 페이지에 보여줄 게시물 */
-  const items = filtered.slice(
+  const items = posts.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize,
   );
   // 항상 한 페이지 개수(모바일 4 · 그 외 8)만큼 자리를 차지하도록 빈 칸 추가
   const emptySlots = Math.max(0, pageSize - items.length);
 
-  const handleYearChange = (y: string) => {
-    setYear(y);
-    setPage(1);
-  };
-
   return (
     <section className="px-page-x py-page-y flex w-full flex-col items-start gap-[clamp(1.5rem,1.5vw,2.5rem)]">
-      <h1 className="leading-1.4 text-[clamp(1.5rem,3vw,2.25rem)] font-semibold">
-        {config.title[0]}
-        <br />
-        {config.title[1]}
-      </h1>
-
-      {/* 연도 필터 */}
-      {loading ? (
-        // 첫 로딩: 실제 탭과 같은 글자 높이의 회색 막대
-        <div aria-busy className={`${TABS_CLASS} ${TAB_TEXT} animate-pulse`}>
-          {Array.from({ length: 6 }, (_, i) => (
-            <span
-              key={i}
-              className="inline-block w-[2.4em] shrink-0 bg-neutral-200 text-transparent"
-            >
-              0000
-            </span>
-          ))}
-        </div>
-      ) : (
-        <div role="group" aria-label="연도 선택" className={TABS_CLASS}>
-          {['', ...years].map((y) => (
-            <button
-              key={y || 'all'}
-              type="button"
-              onClick={() => handleYearChange(y)}
-              aria-pressed={y === year}
-              className={`shrink-0 whitespace-nowrap transition-colors ${TAB_TEXT} ${
-                y === year ? 'text-[#353535]' : 'text-[#9F9F9F]'
-              }`}
-            >
-              {y || '전체'}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* 화면에는 안 보이고 스크린리더·검색용 제목만 남김 */}
+      <h1 className="sr-only">{config.label}</h1>
 
       {/* 게시물: 데이터 개수와 상관없이 항상 한 페이지 분량 높이 */}
       {loading ? (
