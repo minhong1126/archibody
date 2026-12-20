@@ -6,7 +6,7 @@ export default function SiteLayout({
   return (
     <>
       <Header />
-      <main className="w-full flex-1 pt-20 lg:p-24">{children}</main>
+      <main className="w-full flex-1 pt-28 lg:pt-24">{children}</main>
     </>
   );
 }

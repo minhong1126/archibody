@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 
-/** 주소의 [urlTitle]로 상세 데이터를 불러옴 (못 찾거나 실패하면 data = null) */
+/** 주소의 [urlTitle]로 상세 데이터를 불러옴 (못 찾으면 data = null, 실패하면 에러 페이지) */
 export const useDetailData = <T>(
   fetcher: (urlTitle: string) => Promise<T | null>,
 ) => {
@@ -22,8 +22,11 @@ export const useDetailData = <T>(
 
     fetcher(urlTitle)
       .then(setData)
+      // 렌더 중에 다시 던져서 Next.js 에러 페이지로 보냄
       .catch((error) =>
-        console.error('상세 데이터를 불러오지 못했습니다:', error),
+        setData(() => {
+          throw error;
+        }),
       )
       .finally(() => setLoading(false));
   }, [urlTitle, fetcher]);

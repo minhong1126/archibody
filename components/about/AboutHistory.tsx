@@ -2,7 +2,7 @@ import Image from 'next/image';
 import getCareerHistoryList from '@/feature/about/getCareerHistoryList';
 import aboutOwner from '@/public/about/about-owner.png';
 
-const ThirdSection = () => {
+const AboutHistory = () => {
   const careerHistoryList = getCareerHistoryList();
 
   return (
@@ -56,4 +56,4 @@ const ThirdSection = () => {
   );
 };
 
-export default ThirdSection;
+export default AboutHistory;

@@ -2,16 +2,8 @@
 // feature/programs/getOpenhouseDetailData.ts
 // 오픈하우스 상세 (urlTitle로 게시물 하나)
 
-import type { PortableTextBlock } from 'next-sanity';
 import { toDateRange, toKstDate } from '@/lib/date';
 import { client } from '@/sanity/lib/client';
-
-/** 주제 · 프로그램 카드 */
-export type OpenhouseBlockItem = {
-  _key: string;
-  title: string;
-  description?: PortableTextBlock[];
-};
 
 export type OpenhouseDetail = {
   _id: string;
@@ -25,10 +17,6 @@ export type OpenhouseDetail = {
   thumbnail: any;
   /** 회차 (순서대로 1차, 2차…) */
   sessions: { _key: string; startAt: string }[];
-  /** 오픈하우스 주제 */
-  themes?: OpenhouseBlockItem[];
-  /** 오픈하우스 프로그램 (순서대로 01, 02…) */
-  steps?: OpenhouseBlockItem[];
 };
 
 const OPENHOUSE_DETAIL_QUERY = `*[_type == "openHouse" && urlTitle.current == $urlTitle][0] {
@@ -37,9 +25,7 @@ const OPENHOUSE_DETAIL_QUERY = `*[_type == "openHouse" && urlTitle.current == $u
   "urlTitle": urlTitle.current,
   subtitle,
   thumbnail,
-  sessions[] { _key, startAt },
-  themes[] { _key, title, description },
-  steps[] { _key, title, description }
+  sessions[] { _key, startAt }
 }`;
 
 export const getOpenhouseDetailData = async (

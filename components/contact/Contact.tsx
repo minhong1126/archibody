@@ -26,15 +26,18 @@ const CONTACT_GROUPS: ContactGroup[] = [
 
 const Contact = () => {
   return (
-    <section className="w-full px-[10%] py-[5%]">
-      <div className="mx-auto grid max-w-sm grid-cols-1 lg:max-w-265 lg:grid-cols-[minmax(0,606fr)_minmax(0,384fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10">
-        <h2>건축사사무소 몸</h2>
+    <section className="w-full px-[8.5%] pt-7 lg:px-[10%] lg:py-16">
+      {/* 시안 1920px 기준: 지도 606 + 간격 70 + 정보 384 */}
+      <div className="mx-auto grid w-full max-w-sm grid-cols-1 lg:max-w-265 lg:grid-cols-[minmax(0,606fr)_minmax(0,384fr)] lg:grid-rows-[auto_1fr] lg:gap-x-[clamp(40px,3.65vw,70px)]">
+        <h2 className="text-center text-base leading-6 font-semibold text-zinc-800 lg:col-start-2 lg:text-left lg:text-[clamp(26px,1.875vw,36px)] lg:leading-relaxed lg:font-medium lg:text-neutral-700">
+          건축사사무소 몸
+        </h2>
 
-        <div className="mt-15 aspect-[326/189] w-full overflow-hidden bg-zinc-100 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="mt-15 aspect-[326/189] w-full overflow-hidden bg-zinc-100 lg:col-start-1 lg:aspect-[606/449] lg:row-span-2 lg:row-start-1 lg:mt-0">
           <NaverMap lat={37.312674} lng={127.987631} className="size-full" />
         </div>
 
-        <div className="mt-9 flex flex-col gap-8 lg:col-start-2 lg:row-start-2 lg:mt-12 lg:gap-10">
+        <div className="mt-9 flex flex-col gap-8 lg:col-start-2 lg:row-start-2 lg:mt-[clamp(40px,3.2vw,62px)] lg:gap-10">
           {CONTACT_GROUPS.map(({ title, items }) => (
             <div key={title}>
               <h3 className="leading-1.6 text-body font-medium text-neutral-400">

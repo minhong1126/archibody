@@ -1,26 +1,6 @@
 // sanity/schemaTypes/openHouse.ts
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
-/** 굵게만 가능한 짧은 설명 (주제·프로그램 카드 안의 글) */
-const shortRichText = (description: string) =>
-  defineField({
-    name: 'description',
-    title: '내용',
-    description,
-    type: 'array',
-    of: [
-      defineArrayMember({
-        type: 'block',
-        styles: [{ title: '기본', value: 'normal' }],
-        lists: [],
-        marks: {
-          decorators: [{ title: '굵게', value: 'strong' }],
-          annotations: [],
-        },
-      }),
-    ],
-  });
-
 const kstDateTime = (iso?: string) =>
   iso
     ? new Intl.DateTimeFormat('ko-KR', {
@@ -113,63 +93,6 @@ export const openhouseSchema = defineType({
         }),
       ],
       validation: (Rule) => Rule.required().min(1),
-    }),
-
-    // ───────── 오픈하우스 주제 ─────────
-    defineField({
-      name: 'themes',
-      title: '오픈하우스 주제',
-      description:
-        '형식: 주제 이름 + 설명을 한 묶음으로 추가 · 예: SIP 고단열 주택 / 책을 담은 집 & 무장애 공간',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'theme',
-          fields: [
-            defineField({
-              name: 'title',
-              title: '주제',
-              description: '형식: 짧은 한 줄 텍스트 · 예: SIP 고단열 주택',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            shortRichText(
-              '형식: 2~4줄 정도의 설명, 강조할 부분은 선택 후 B(굵게), Shift + Enter로 줄바꿈 · 예: 몸건축이 늘 강조해온 기후변화에 대비한 집(← 굵게)입니다.',
-            ),
-          ],
-          preview: { select: { title: 'title' } },
-        }),
-      ],
-    }),
-
-    // ───────── 오픈하우스 프로그램 ─────────
-    defineField({
-      name: 'steps',
-      title: '오픈하우스 프로그램',
-      description:
-        '형식: 프로그램 이름 + 설명을 순서대로 추가. 01, 02… 번호는 자동으로 붙습니다. · 예: 집 둘러보기 / 집 이야기 / Q&A',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'step',
-          fields: [
-            defineField({
-              name: 'title',
-              title: '프로그램 이름',
-              description:
-                '형식: 짧은 한 줄 텍스트, 번호 없이 · 예: 집 둘러보기',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            shortRichText(
-              '형식: 2~4줄 정도의 설명, 강조할 부분은 선택 후 B(굵게), Shift + Enter로 줄바꿈 · 예: 새로운 집을 둘러보며 고단열 SIP 공법(← 굵게)이 어떻게 적용되었는지 확인합니다.',
-            ),
-          ],
-          preview: { select: { title: 'title' } },
-        }),
-      ],
     }),
   ],
   orderings: [

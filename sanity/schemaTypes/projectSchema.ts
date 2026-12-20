@@ -1,5 +1,5 @@
 // sanity/schemaTypes/project.ts
-import { defineField, defineType } from 'sanity';
+import { defineArrayMember, defineField, defineType } from 'sanity';
 
 export const projectSchema = defineType({
   name: 'project',
@@ -72,12 +72,6 @@ export const projectSchema = defineType({
       description: '예: 지상 2층',
     }),
     defineField({
-      name: 'occupants',
-      title: '거주인원',
-      type: 'string',
-      description: '예: 2인 2묘',
-    }),
-    defineField({
       name: 'siteArea',
       title: '대지면적 (㎡)',
       type: 'number',
@@ -104,12 +98,34 @@ export const projectSchema = defineType({
       name: 'gallery',
       title: '갤러리 이미지',
       type: 'array',
-      description: '상세 페이지에 순서대로 노출됩니다',
+      description:
+        '상세 페이지에 순서대로 노출됩니다. 여러 사진을 한꺼번에 이 칸에 끌어다 놓거나, 업로드 버튼에서 여러 장을 선택할 수 있어요.',
+      options: { layout: 'grid' },
       of: [
         {
           type: 'image',
           options: { hotspot: true },
         },
+      ],
+    }),
+    defineField({
+      name: 'body',
+      title: '세부 본문',
+      description: '상세 페이지 하단에 노출되는 소개글입니다',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'block',
+          styles: [
+            { title: '기본', value: 'normal' },
+            { title: '소제목', value: 'h3' },
+          ],
+          lists: [],
+          marks: {
+            decorators: [{ title: '굵게', value: 'strong' }],
+            annotations: [],
+          },
+        }),
       ],
     }),
   ],

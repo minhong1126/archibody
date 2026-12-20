@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 :root {
-  --header-h: 80px;
+  --header-h: 112px;
 }
 
 @media (min-width: 1024px) {

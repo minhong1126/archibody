@@ -36,14 +36,14 @@ const MobileHeader = ({ menuItems, activeHref }: MobileHeaderProps) => {
   return (
     <>
       <div
-        className={`relative flex h-20 w-full items-center justify-center overflow-hidden bg-white ${isMenuOpen ? 'hidden' : ''}`}
+        className={`relative flex h-28 w-full items-center justify-center overflow-hidden bg-white ${isMenuOpen ? 'hidden' : ''}`}
       >
         <Link
           href="/"
           aria-label="홈으로 이동"
           className="absolute top-1/2 left-1/2 -translate-1/2"
         >
-          <Image width={36} height={36} src={logo} alt="logo" />
+          <Image width={123} height={18} src={logo} alt="logo" />
         </Link>
 
         <button
@@ -71,7 +71,7 @@ const MobileHeader = ({ menuItems, activeHref }: MobileHeaderProps) => {
                 onClick={() => setIsMenuOpen(false)}
                 className="absolute top-1/2 left-1/2 -translate-1/2"
               >
-                <Image width={36} height={36} src={logo} alt="logo" />
+                <Image width={123} height={18} src={logo} alt="logo" />
               </Link>
 
               <button

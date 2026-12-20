@@ -1,4 +1,4 @@
-import Footer from '@/components/common/Footer';
+import Footer from '@/components/common/footer/Footer';
 import ProjectsListSection from '@/components/projects/ProjectsListSection';
 
 const Page = () => {

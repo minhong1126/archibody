@@ -112,7 +112,11 @@ const ProgramDetailList = ({ program }: { program: ProgramKind }) => {
         const result = await config.fetchList();
         if (!ignore) setPosts(result ?? []);
       } catch (error) {
-        console.error('프로그램 목록을 불러오지 못했습니다:', error);
+        // 렌더 중에 다시 던져서 Next.js 에러 페이지로 보냄
+        if (!ignore)
+          setPosts(() => {
+            throw error;
+          });
       } finally {
         if (!ignore) setLoading(false);
       }

@@ -1,7 +1,7 @@
 /// <reference types="navermaps" />
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Script from 'next/script';
 
 type Props = {
@@ -15,6 +15,10 @@ const KEY_ID = process.env.NEXT_PUBLIC_NAVER_MAP_KEY_ID;
 
 export const NaverMap = ({ lat, lng, zoom = 16, className = '' }: Props) => {
   const mapRef = useRef<HTMLDivElement>(null);
+  const cleanupRef = useRef<() => void>(null);
+
+  // 언마운트 시 화면 폭 리스너 해제
+  useEffect(() => () => cleanupRef.current?.(), []);
 
   const initMap = () => {
     if (!mapRef.current || typeof naver === 'undefined') return;
@@ -26,6 +30,15 @@ export const NaverMap = ({ lat, lng, zoom = 16, className = '' }: Props) => {
       zoomControl: true, // 확대/축소 버튼
       zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT },
     });
+
+    // 확대/축소 바는 lg(1024px) 이상에서만, 화면 폭이 바뀌면 바로 반영
+    const lg = window.matchMedia('(min-width: 1024px)');
+    const syncZoomControl = () =>
+      map.setOptions({ zoomControl: lg.matches });
+    syncZoomControl();
+    lg.addEventListener('change', syncZoomControl);
+    cleanupRef.current = () =>
+      lg.removeEventListener('change', syncZoomControl);
 
     new naver.maps.Marker({ position, map });
   };
@@ -47,7 +60,8 @@ export const NaverMap = ({ lat, lng, zoom = 16, className = '' }: Props) => {
         strategy="afterInteractive"
         onReady={initMap}
       />
-      <div ref={mapRef} className={className} />
+      {/* isolate: 지도 내부 z-index가 밖(모바일 메뉴 등) 위로 올라오지 않게 */}
+      <div ref={mapRef} className={`isolate ${className}`} />
     </>
   );
 };

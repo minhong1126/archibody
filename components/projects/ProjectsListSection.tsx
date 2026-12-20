@@ -21,7 +21,10 @@ const ProjectContent = () => {
       try {
         setProjects(await getProjectMainList());
       } catch (error) {
-        console.error('Sanity 데이터를 가져오는데 실패했습니다:', error);
+        // 렌더 중에 다시 던져서 Next.js 에러 페이지로 보냄
+        setProjects(() => {
+          throw error;
+        });
       } finally {
         setIsFetched(true);
       }

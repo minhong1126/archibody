@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { PortableText } from 'next-sanity';
 import DetailNotFound from '@/components/common/DetailNotFound';
 import ProjectGallery from '@/components/projects/ProjectGallery';
 import { getProjectDetailData } from '@/feature/projects/getProjectDetailData';
@@ -32,7 +33,6 @@ const ProjectDetail = () => {
     { label: '준공일', value: formatYearMonth(project.completionDate) || '-' },
     { label: '위치', value: project.location || '-' },
     { label: '규모', value: project.scale || '-' },
-    { label: '거주인원', value: project.occupants || '-' },
     { label: '대지면적', value: formatArea(project.siteArea) },
     { label: '건축면적', value: formatArea(project.buildingArea) },
     { label: '연면적', value: formatArea(project.totalFloorArea) },
@@ -79,6 +79,12 @@ const ProjectDetail = () => {
           <ProjectGallery images={images} title={project.title} />
         </div>
       )}
+
+      {project.body && project.body.length > 0 && (
+        <div className="mt-[clamp(40px,6vw,96px)] flex flex-col gap-[1em] text-[clamp(12px,10.5px_+_0.39vw,18px)] leading-[1.8] break-keep text-neutral-600 lg:col-span-2 lg:row-start-4 [&_h3]:mt-[0.8em] [&_h3]:font-semibold [&_h3]:text-zinc-800">
+          <PortableText value={project.body} />
+        </div>
+      )}
     </article>
   );
 };
@@ -89,7 +95,7 @@ const ProjectDetailSkeleton = () => (
     <div className="mx-auto h-[clamp(20px,2.5vw,40px)] w-1/2 bg-neutral-200 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:w-3/4" />
     <div className="mx-auto mt-[clamp(24px,8vw,40px)] h-[clamp(12px,1vw,20px)] w-2/5 bg-neutral-200 lg:col-span-2 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mt-0 lg:mb-[clamp(24px,2.8vw,54px)] lg:h-[clamp(18px,1.4vw,27px)] lg:w-1/5" />
     <div className="mt-[clamp(28px,9vw,44px)] flex flex-col gap-[clamp(10px,1vw,20px)] lg:col-start-1 lg:row-start-3 lg:mt-[clamp(32px,3.35vw,64px)]">
-      {[...Array(7)].map((_, i) => (
+      {[...Array(6)].map((_, i) => (
         <div
           key={i}
           className="h-[clamp(10px,0.95vw,18px)] w-3/5 bg-neutral-200"
