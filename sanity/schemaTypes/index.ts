@@ -1,8 +1,7 @@
 import { type SchemaTypeDefinition } from 'sanity';
-import { openhouseSchema } from './openhouseSchema';
+import { programSchema } from './programSchema';
 import { projectSchema } from './projectSchema';
-import { workshopSchema } from './workshopSchema';
 
 export const schema: { types: SchemaTypeDefinition[] } = {
-  types: [projectSchema, workshopSchema, openhouseSchema],
+  types: [projectSchema, programSchema],
 };
