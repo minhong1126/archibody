@@ -40,17 +40,17 @@ const Contact = () => {
       data-fill-screen
       className="w-full px-[8.5%] pt-7 lg:flex lg:flex-1 lg:flex-col lg:px-[15%] lg:py-16"
     >
-      {/* 데스크탑: 양옆 15%씩 공백, 지도 606 : 정보 384 비율로 남은 높이를 채움 */}
+      {/* 데스크탑: 양옆 15%씩 공백, 지도 606 : 정보 384, 지도는 시안 비율(606×449) */}
       <div className="mx-auto grid w-full max-w-sm grid-cols-1 lg:max-w-none lg:flex-1 lg:grid-cols-[minmax(0,606fr)_minmax(0,384fr)] lg:grid-rows-[auto_1fr] lg:gap-x-[clamp(40px,3.65vw,70px)]">
         <h2 className="text-center text-base leading-6 font-semibold text-zinc-800 lg:col-start-2 lg:text-left lg:text-[clamp(26px,1.875vw,36px)] lg:leading-relaxed lg:font-medium lg:text-neutral-700">
           건축사사무소 몸
         </h2>
 
-        <div className="mt-15 aspect-[326/189] w-full overflow-hidden bg-zinc-100 lg:col-start-1 lg:aspect-auto lg:min-h-80 lg:row-span-2 lg:row-start-1 lg:mt-0">
+        <div className="mt-15 aspect-[326/189] w-full overflow-hidden bg-zinc-100 lg:col-start-1 lg:aspect-[606/449] lg:self-start lg:row-span-2 lg:row-start-1 lg:mt-0">
           <NaverMap lat={37.312674} lng={127.987631} className="size-full" />
         </div>
 
-        <div className="mt-9 flex flex-col gap-8 lg:col-start-2 lg:row-start-2 lg:mt-[clamp(40px,3.2vw,62px)] lg:gap-10">
+        <div className="mt-9 flex flex-col gap-6 lg:col-start-2 lg:row-start-2 lg:mt-[clamp(40px,3.2vw,62px)] lg:gap-7">
           {CONTACT_GROUPS.map(({ title, items }) => (
             <div key={title}>
               <h3 className="leading-1.6 text-body font-medium text-neutral-400">
