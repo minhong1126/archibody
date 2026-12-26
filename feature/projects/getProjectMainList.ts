@@ -12,7 +12,7 @@ export type SanityProject = {
   thumbnail: any;
 };
 
-const PROJECT_MAIN_LIST_QUERY = `*[_type == "project"] | order(completionDate desc) {
+const PROJECT_MAIN_LIST_QUERY = `*[_type == "project"] | order(orderRank) {
   _id,
   title,
   "urlTitle": urlTitle.current,

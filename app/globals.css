@@ -20,12 +20,12 @@
   --color-header-text: #878787;
 
   /* 글자 크기 (모바일 → 데스크탑) */
-  --text-caption: clamp(10px, 8px + 0.52vw, 18px); /* 부제·날짜 */
-  --text-body: clamp(12px, 10px + 0.52vw, 20px); /* 본문·정보 */
-  --text-body-lg: clamp(12px, 9px + 0.78vw, 24px); /* 워크샵 본문 */
-  --text-title: clamp(16px, 11px + 1.3vw, 36px); /* 상세 제목·섹션 제목 */
-  --text-about: clamp(0.75rem, 1.4vw, 1.25rem); /* 소개 페이지 글 */
-  --leading-about: clamp(1.125rem, 2vw, 1.875rem);
+  --text-caption: clamp(10px, 8px + 0.52vw, 22px); /* 부제·날짜 */
+  --text-body: clamp(12px, 10px + 0.52vw, 24px); /* 본문·정보 */
+  --text-body-lg: clamp(12px, 9px + 0.78vw, 29px); /* 워크샵 본문 */
+  --text-title: clamp(16px, 11px + 1.3vw, 43px); /* 상세 제목·섹션 제목 */
+  --text-about: clamp(0.75rem, 1.4vw, 1.5rem); /* 소개 페이지 글 */
+  --leading-about: clamp(1.125rem, 2vw, 2.25rem);
 
   /* 그림자 */
   --shadow-card: 0px 16px 28.5px 0px rgba(0, 0, 0, 0.05);

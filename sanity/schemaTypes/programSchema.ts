@@ -1,5 +1,6 @@
 // sanity/schemaTypes/programSchema.ts
 // 프로그램 소개 (/programs): 제목 · 대상 · 방식 · 기간 · 신청
+import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 /** 한두 줄 설명: 강조(굵게)만 가능, Shift + Enter로 줄바꿈 */
@@ -27,7 +28,9 @@ export const programSchema = defineType({
   name: 'program',
   title: '프로그램',
   type: 'document',
+  orderings: [orderRankOrdering],
   fields: [
+    orderRankField({ type: 'program' }),
     defineField({
       name: 'title',
       title: '제목',

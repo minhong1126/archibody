@@ -1,11 +1,14 @@
 // sanity/schemaTypes/project.ts
+import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 export const projectSchema = defineType({
   name: 'project',
   title: '프로젝트',
   type: 'document',
+  orderings: [orderRankOrdering],
   fields: [
+    orderRankField({ type: 'project' }),
     defineField({
       name: 'title',
       title: '제목',

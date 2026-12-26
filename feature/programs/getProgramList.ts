@@ -14,7 +14,7 @@ export type Program = {
   application?: PortableTextBlock[];
 };
 
-const PROGRAM_LIST_QUERY = `*[_type == "program"] {
+const PROGRAM_LIST_QUERY = `*[_type == "program"] | order(orderRank) {
   _id, title, subtitle, target, method, period, application
 }`;
 
