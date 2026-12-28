@@ -21,19 +21,20 @@ const AboutHistory = () => {
         </span>
       </div>
 
-      {/* 사진: 모바일 229px(59.6vw) → 데스크탑 717px(37.34vw), 경력은 모바일에서 사진 왼쪽 끝에 맞춤 */}
-      <div className="flex w-[59.6vw] flex-col items-start gap-[clamp(49px,47px_+_0.52vw,57px)] lg:w-auto lg:flex-row lg:justify-center">
+      {/* 사진: 모바일 229px(59.6vw) → 데스크탑 806px(42vw, 시안 717px에서 경력이 넘치지 않게 키움), 경력은 모바일에서 사진 왼쪽 끝에 맞춤 */}
+      <div className="flex w-[59.6vw] flex-col items-start gap-[clamp(49px,47px_+_0.52vw,57px)] lg:w-auto lg:flex-row lg:items-stretch lg:justify-center">
         <Image
           src={aboutOwner}
           alt="건축사 임보라"
-          className="aspect-[717/591] w-full object-cover lg:w-[37.34vw]"
+          className="aspect-[717/591] w-full object-cover lg:w-[42vw] lg:self-start"
         />
 
-        <ol className="text-body flex flex-col gap-[2.6em] leading-tight">
+        {/* 데스크탑: 경력 목록을 사진 높이에 맞춰 위아래 끝까지 고르게 배치 */}
+        <ol className="text-body flex flex-col gap-[2em] leading-tight lg:justify-between lg:gap-[1em]">
           {careerHistoryList.map((item, index) => (
             <li
               key={item.year}
-              className="flex gap-[clamp(14px,12.5px_+_0.39vw,20px)]"
+              className="flex gap-[clamp(14px,12.5px_+_0.39vw,20px)] text-[0.9em]"
             >
               {/* 점: 8px → 12px, 연도 줄 가운데 */}
               <div className="flex h-[1.25em] items-center">

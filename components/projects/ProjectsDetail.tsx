@@ -19,11 +19,12 @@ const formatArea = (value?: string | number) => {
 
 /*
   시안 기준: 모바일 384px · 데스크탑 1920px (그 사이는 창 너비에 따라 연속적으로 변함)
+  데스크탑 위 여백: 헤더(96px)는 main이 이미 비워 두므로 그 아래로는 84px(4.375vw)만
   모바일: 위치 → 제목 → 정보 → 본문 → 사진(화면 꽉 차게, 원본 비율)
   데스크탑: 왼쪽 사진 세로 나열(1016px) | 오른쪽 정보·본문(514px), 좌우 여백 134px · 157px
 */
 const ARTICLE_CLASS =
-  'grid w-full grid-cols-1 px-8 pt-[clamp(27px,15.17vw_-_31.25px,260px)] pb-[clamp(14px,8.33vw_-_18px,142px)] lg:grid-cols-[minmax(0,1016.5fr)_minmax(0,514fr)] lg:items-start lg:gap-x-[5.13vw] lg:pr-[8.2vw] lg:pl-[7vw]';
+  'grid w-full grid-cols-1 px-8 pt-[clamp(27px,15.17vw_-_31.25px,260px)] pb-[clamp(14px,8.33vw_-_18px,142px)] lg:pt-[4.375vw] lg:grid-cols-[minmax(0,1016.5fr)_minmax(0,514fr)] lg:items-start lg:gap-x-[5.13vw] lg:pr-[8.2vw] lg:pl-[7vw]';
 
 const INFO_CLASS = 'min-w-0 lg:col-start-2 lg:row-start-1';
 
